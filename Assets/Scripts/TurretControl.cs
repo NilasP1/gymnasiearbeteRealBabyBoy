@@ -108,19 +108,19 @@ public class TurretControl : MonoBehaviour
                 RotationSpeed = 250f;
                 ShootingRange = 14f;
                 AimTolerance = 1.2f;
-                ShootingCooldown = 0.25f;
-                break;
-            case CurrentTurretLevel.Armored:
-                RotationSpeed = 350f;
-                ShootingRange = 16f;
-                AimTolerance = 1f;
                 ShootingCooldown = 0.15f;
                 break;
-            case CurrentTurretLevel.Military:
+            case CurrentTurretLevel.Armored:
                 RotationSpeed = 500f;
+                ShootingRange = 16f;
+                AimTolerance = 1f;
+                ShootingCooldown = 0.05f;
+                break;
+            case CurrentTurretLevel.Military:
+                RotationSpeed = 1000f;
                 ShootingRange = 18f;
                 AimTolerance = 0.8f;
-                ShootingCooldown = 0.05f;
+                ShootingCooldown = 0.005f;
                 break;
         }
     }
