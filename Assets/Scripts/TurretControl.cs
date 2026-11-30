@@ -1,4 +1,4 @@
-
+using System.Collections;
 using UnityEngine;
 
 public class TurretControl : MonoBehaviour
@@ -9,6 +9,7 @@ public class TurretControl : MonoBehaviour
     public ParticleSystem MuzzleFlash;
     public ParticleSystem ZombieDeathBlood;
     public ScrapMetalManager ScrapMetalManager;
+    public Camera MainCamera;
 
     [Header("Settings")]
     public CurrentTurretLevel TurretLevel = CurrentTurretLevel.Normal;
@@ -19,8 +20,16 @@ public class TurretControl : MonoBehaviour
     public float ShootingCooldown = 1f;
     public Vector3 AimOffset = new Vector3(0f, 1f, 0f);
 
+    public CameraShake cameraShake;
+
     private Transform currentTarget;
+    private Coroutine shakeCoroutine;
     private float nextShootTime = 0f;
+
+    private void Start()
+    {
+
+    }
 
     void Update()
     {
@@ -145,19 +154,31 @@ public class TurretControl : MonoBehaviour
 
         Debug.Log("Zombie killed: " + currentTarget.name);
 
+        // Play Muzzle flash
         MuzzleFlash.Play();
 
-        // Play blood effect at zombie's position
-        if (ZombieDeathBlood != null)
-        {
-            ParticleSystem bloodEffect = Instantiate(
-                ZombieDeathBlood,
-                currentTarget.position,
-                ZombieDeathBlood.transform.rotation
-            );
-            bloodEffect.Play();
-            Destroy(bloodEffect.gameObject, bloodEffect.main.duration);
-        }
+        // Camera Shake
+        cameraShake.ShakeCamera();
+
+        // create a clone of the zombie blod and play the system for one loop and then delete it
+        ParticleSystem particle = Instantiate(
+        ZombieDeathBlood,
+        currentTarget.position,
+        ZombieDeathBlood.transform.rotation
+        );
+
+        // Keep it independent of the target transform
+        particle.transform.SetParent(null);
+
+        // Prevent looping
+        var main = particle.main;
+        main.loop = false;
+
+        // Play once
+        particle.Play();
+
+        // Destroy after the particle system has finished
+        Destroy(particle.gameObject, main.duration + main.startLifetime.constantMax);
 
         Destroy(currentTarget.gameObject);
 
@@ -179,13 +200,13 @@ public class TurretControl : MonoBehaviour
             Debug.Log("Turret is already at maximum level or not enough scrap metal.");
         }
     }
-}
 
-public enum CurrentTurretLevel
-{
-    Normal,
-    Improved,
-    Reinforced,
-    Armored,
-    Military
+    public enum CurrentTurretLevel
+    {
+        Normal,
+        Improved,
+        Reinforced,
+        Armored,
+        Military
+    }
 }

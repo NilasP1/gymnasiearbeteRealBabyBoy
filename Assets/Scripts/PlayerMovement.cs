@@ -11,9 +11,10 @@ public class PlayerMovement : MonoBehaviour
     public Light playerFlashlight;
 
     [SerializeField] private Transform cameraTransform;
+    [SerializeField] private CameraShake cameraShake;
     public float mouseSensitivity = 100f;
 
-
+    private Vector3 initialCameraPosition;
     private float xRotation = 0f;
 
     public void OnMove(InputAction.CallbackContext context)
@@ -31,6 +32,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Start()
     {
+        initialCameraPosition = cameraTransform.localPosition;
         // Lock the cursor and make it invisible
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -54,9 +56,8 @@ public class PlayerMovement : MonoBehaviour
         xRotation -= mouseY;
         xRotation = Mathf.Clamp(xRotation, -90f, 90f);
         cameraTransform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
+        cameraTransform.localPosition = initialCameraPosition + cameraShake.ShakeOffset;
         transform.Rotate(Vector3.up * mouseX);
-
-
     } 
 
     public void ResetCamera()

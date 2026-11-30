@@ -22,10 +22,12 @@ public class CarController : MonoBehaviour
     [Header("References")]
     [SerializeField] List<WheelData> _wheels;
     [SerializeField] private Camera _mainCamera;
+    [SerializeField] private CameraShake _shake;
 
     [SerializeField] private Transform _exitPoint;
     [SerializeField] private Transform _orbitPoint;
     [SerializeField] private Transform _orbitPivot;
+    [SerializeField] private GameObject _PlayerFlashlight;
 
     [Header("Camera Settings")]
     [SerializeField] private float _cameraTransitionSpeed = 5f;
@@ -139,7 +141,7 @@ public class CarController : MonoBehaviour
         _orbitPivot.localRotation = Quaternion.Euler(_pitch, _yaw, 0f);
 
         // Set camera position to orbit point and rotate facing pivot
-        _mainCamera.transform.position = _orbitPoint.position; 
+        _mainCamera.transform.position = _orbitPoint.position + _shake.ShakeOffset; 
         _mainCamera.transform.LookAt(_orbitPivot);
     }
 
@@ -194,6 +196,7 @@ public class CarController : MonoBehaviour
     {
         if (IsInCar) yield break;
 
+        _PlayerFlashlight.SetActive(false);
         _isInTransition = true;
         _isInCar = true;
         _onEnterCar?.Invoke();
@@ -242,6 +245,7 @@ public class CarController : MonoBehaviour
         _orbitPivot.localRotation = Quaternion.identity;
         _yaw = 0;
         _pitch = 0;
+        _PlayerFlashlight.SetActive(true);
     }
 
     private void ResetCameraParent()
