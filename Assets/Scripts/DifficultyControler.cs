@@ -9,35 +9,23 @@ public class DifficultyControler : MonoBehaviour
     [SerializeField] private Difficulty currentDifficulty;
 
     [SerializeField] private int EasyZombieCount = 5;
-    [SerializeField] private int NormaZombieCount = 10;
+    [SerializeField] private int NormalZombieCount = 10;
     [SerializeField] private int HardZombieCount = 20;
     [SerializeField] private int UltraZombieCount = 30;
     [SerializeField] private int expertZombieCount = 50;
     [SerializeField] private int HyperMegaUltraDeluxeMaxExtremeEliteDifficultZombieCount = 100;
 
-    [SerializeField] private Collider EasyZone;
-    [SerializeField] private Collider NormalZone;
-    [SerializeField] private Collider HardZone;
-    [SerializeField] private Collider UltraZone;
-    [SerializeField] private Collider ExpertZone;
-    [SerializeField] private Collider HyperMegaUltraDeluxeMaxExtremeEliteDifficultZone;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public void SetDifficulty(Difficulty difficulty)
     {
-        
-    }
+        currentDifficulty = difficulty;
 
-    // Update is called once per frame
-    void Update()
-    {
         switch (currentDifficulty)
         {
             case Difficulty.Easy:
                 zombieManager.MaxZombieCount = EasyZombieCount;
                 break;
             case Difficulty.Normal:
-                zombieManager.MaxZombieCount = NormaZombieCount;
+                zombieManager.MaxZombieCount = NormalZombieCount;
                 break;
             case Difficulty.Hard:
                 zombieManager.MaxZombieCount = HardZombieCount;
