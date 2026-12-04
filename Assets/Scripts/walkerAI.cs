@@ -15,7 +15,11 @@ public class walkerAI : MonoBehaviour
     [SerializeField] private float ChaseSpeed;
     [SerializeField] private float RoamSpeed;
     [SerializeField] private bool isTouchingCar = false;
+    [SerializeField] private float visionCheckInterval = 0.15f;
 
+    private float visionTimer;
+    private bool canSeePlayer;
+    private bool isRunning;
     private NavMeshAgent agent;
     private Animator animator;
 
@@ -108,11 +112,31 @@ public class walkerAI : MonoBehaviour
             agent.isStopped = false;
         }
 
-        if (checkPlayerAgro.PlayerInAgroRange && CanSeePlayer()) // Is agitated and running towards player
+        if (checkPlayerAgro.PlayerInAgroRange)
+        {
+            visionTimer -= Time.deltaTime;
+
+            if (visionTimer <= 0f)
+            {
+                canSeePlayer = CanSeePlayer();
+                visionTimer = visionCheckInterval;
+            }
+        }
+        else
+        {
+            canSeePlayer = false;
+        }
+
+        if (checkPlayerAgro.PlayerInAgroRange && canSeePlayer) // Is agitated and running towards player
         {
             agent.speed = ChaseSpeed;
             agent.SetDestination(player.position);
-            animator.SetTrigger("PlayRun");
+
+            if (!isRunning)
+            {
+                animator.SetTrigger("PlayRun");
+                isRunning = true;
+            }
         }
         else if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.5f) // Random roam, no aggro
         {
@@ -123,7 +147,11 @@ public class walkerAI : MonoBehaviour
             if (NavMesh.SamplePosition(randomPoint, out NavMeshHit hit, roamingRange, NavMesh.AllAreas))
                 agent.SetDestination(hit.position);
 
-            animator.SetTrigger("PlayWalk");
+            if (isRunning)
+            {
+                animator.SetTrigger("PlayWalk");
+                isRunning = false;
+            }
         }
     }
 
@@ -136,19 +164,17 @@ public class walkerAI : MonoBehaviour
     {
         Vector3 dir = player.position - transform.position;
 
-        RaycastHit[] hits = Physics.RaycastAll(
-            transform.position, dir.normalized, dir.magnitude,
-            ~0, QueryTriggerInteraction.Ignore);
-
-        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-
-        foreach (RaycastHit hit in hits)
+        if (Physics.Raycast(
+            transform.position,
+            dir.normalized,
+            out RaycastHit hit,
+            dir.magnitude,
+            ~0,
+            QueryTriggerInteraction.Ignore))
         {
-            // Skip the zombie itself
             if (hit.collider.transform.IsChildOf(transform))
-                continue;
+                return false;
 
-            // First thing that isn't the zombie must be the player
             return hit.collider.transform.root.CompareTag("Player")
                 || hit.collider.CompareTag("Player");
         }

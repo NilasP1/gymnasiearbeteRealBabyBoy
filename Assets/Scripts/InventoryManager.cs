@@ -78,8 +78,6 @@ public class InventoryManager : MonoBehaviour
 
         lootObject.SetActive(false);
 
-        Debug.Log("Looted: " + lootObject.name);
-
         return true;
     }
 

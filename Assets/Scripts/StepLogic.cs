@@ -14,6 +14,7 @@ public class StepLogic : MonoBehaviour
 
     [SerializeField] private float duration = 2f;
     [SerializeField] private float waveHeight = 3f;
+    [SerializeField] private float stepDistance = 0.5f;
 
     private List<bool> isLerping = new List<bool>();
 
@@ -34,39 +35,45 @@ public class StepLogic : MonoBehaviour
         {
             GameObject targetPoint = StepTargetPoints[i];
 
-            Vector3 rayOrigin = targetPoint.transform.position
-                                + Vector3.up * RaycastDistanceFromFeet;
+            // Check distance between target point and feet collider
+            float distance = Vector3.Distance(
+                targetPoint.transform.position,
+                FeetColliders[i].transform.position
+            );
 
-            if (Physics.Raycast(rayOrigin, Vector3.down, // Raycast from the target point + slight y offset downwards to find the ground
-                out RaycastHit hit, Mathf.Infinity))
+            // Only move the leg if the distance is greater than our threshold
+            if (distance > stepDistance && !isLerping[i])
             {
-                if (FeetColliders[i] != hit.collider.gameObject) // If the raycast hit something that is not the feet collider, then we can assume that the leg needs to move
+                Vector3 offsetY = Vector3.up * RaycastDistanceFromFeet;
+
+                Vector3 feetRayOrigin =
+                    FeetColliders[i].transform.position + offsetY;
+
+                if (Physics.Raycast(
+                    feetRayOrigin,
+                    Vector3.down,
+                    out RaycastHit groundHit,
+                    Mathf.Infinity,
+                    IgnoreFeet))
                 {
+                    Debug.DrawLine(feetRayOrigin, groundHit.point, Color.red);
 
-                    Vector3 offsetY = Vector3.up * RaycastDistanceFromFeet;
-                    Vector3 feetRayOrigin = FeetColliders[i].transform.position + offsetY;
-
-                    if (Physics.Raycast(feetRayOrigin, Vector3.down,
-                        out RaycastHit groundHit, Mathf.Infinity, IgnoreFeet))
+                    if (hits.ContainsKey(FeetColliders[i]))
                     {
-                        Debug.DrawLine(feetRayOrigin, groundHit.point, Color.red);
-                        if (hits.ContainsKey(FeetColliders[i]))
-                        {
-                            hits[FeetColliders[i]] = groundHit.point;
-                        }
-                        else
-                        {
-                            hits.Add(FeetColliders[i], groundHit.point);
-                        }
+                        hits[FeetColliders[i]] = groundHit.point;
+                    }
+                    else
+                    {
+                        hits.Add(FeetColliders[i], groundHit.point);
+                    }
 
-                        if (isLerping.Where(x => x).Count() <= 4) // If there are less than 4 legs currently moving, then we can start moving this leg
-                        {
-                            StartCoroutine(WaveLerp(
-                                targetPoint.transform,
-                                groundHit.point,
-                                i
-                            ));
-                        }
+                    if (isLerping.Count(x => x) < 4)
+                    {
+                        StartCoroutine(WaveLerp(
+                            targetPoint.transform,
+                            groundHit.point,
+                            i
+                        ));
                     }
                 }
             }

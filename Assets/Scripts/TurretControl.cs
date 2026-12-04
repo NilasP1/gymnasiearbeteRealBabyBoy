@@ -26,11 +26,6 @@ public class TurretControl : MonoBehaviour
     private Coroutine shakeCoroutine;
     private float nextShootTime = 0f;
 
-    private void Start()
-    {
-
-    }
-
     void Update()
     {
         MuzzleFlash.Stop();
@@ -151,8 +146,6 @@ public class TurretControl : MonoBehaviour
     {
         if (currentTarget == null)
             return;
-
-        Debug.Log("Zombie killed: " + currentTarget.name);
 
         // Play Muzzle flash
         MuzzleFlash.Play();

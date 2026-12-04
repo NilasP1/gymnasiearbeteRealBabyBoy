@@ -6,8 +6,6 @@ public class PlayerDifficultyZones : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log("Player entered a difficulty zone: " + other.tag);
-
         switch (other.tag)
         {
             case "EasyZone":

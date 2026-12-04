@@ -13,7 +13,6 @@ public class PlayerInteraction : MonoBehaviour
 
     public void OnInteract(InputAction.CallbackContext context)
     {
-        Debug.Log("Interact pressed");
         Ray ray = new Ray(_cameraTransform.position, _cameraTransform.forward);
 
         if (lastCarController != null)
@@ -39,11 +38,5 @@ public class PlayerInteraction : MonoBehaviour
                 Destroy(hit.collider.gameObject); 
             }
         }
-    }
-
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.red;
-        Gizmos.DrawLine(_cameraTransform.position + _cameraTransform.forward, _cameraTransform.forward * _raydistance);
     }
 }
