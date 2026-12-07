@@ -8,6 +8,7 @@ public class TurretControl : MonoBehaviour
     public Transform CarTransform;
     public ParticleSystem MuzzleFlash;
     public ParticleSystem ZombieDeathBlood;
+    public ParticleSystem ScrapMetalParticles;
     public ScrapMetalManager ScrapMetalManager;
     public Camera MainCamera;
 
@@ -160,18 +161,34 @@ public class TurretControl : MonoBehaviour
         ZombieDeathBlood.transform.rotation
         );
 
+        //create a clone of the scrap metal particles and set it to active and play the system for one loop and then delete it
+        ParticleSystem scrapParticle = Instantiate(
+            ScrapMetalParticles,
+            currentTarget.position,
+            ScrapMetalParticles.transform.rotation
+        );
+
+        particle.gameObject.SetActive(true);
+        scrapParticle.gameObject.SetActive(true);
+
         // Keep it independent of the target transform
         particle.transform.SetParent(null);
+        scrapParticle.transform.SetParent(null);
 
         // Prevent looping
         var main = particle.main;
         main.loop = false;
 
+        var scrapMain = scrapParticle.main;
+        scrapMain.loop = false;
+
         // Play once
         particle.Play();
+        scrapParticle.Play();
 
         // Destroy after the particle system has finished
         Destroy(particle.gameObject, main.duration + main.startLifetime.constantMax);
+        Destroy(scrapParticle.gameObject, scrapMain.duration + scrapMain.startLifetime.constantMax);
 
         Destroy(currentTarget.gameObject);
 
@@ -183,14 +200,25 @@ public class TurretControl : MonoBehaviour
 
     public void UpgradeTurret()
     {
-        if (TurretLevel < CurrentTurretLevel.Military && ScrapMetalManager.ScrapMetalCount > ((int)TurretLevel * 10))
+        if (TurretLevel < CurrentTurretLevel.Military)
         {
-            TurretLevel++;
-            Debug.Log("Turret upgraded to: " + TurretLevel);
+            int upgradeCost = ((int)TurretLevel + 1) * 100;
+
+            if (ScrapMetalManager.ScrapMetalCount >= upgradeCost)
+            {
+                ScrapMetalManager.ScrapMetalCount -= upgradeCost;
+                TurretLevel++;
+
+                Debug.Log("Turret upgraded to: " + TurretLevel);
+            }
+            else
+            {
+                Debug.Log("Not enough scrap metal!");
+            }
         }
         else
         {
-            Debug.Log("Turret is already at maximum level or not enough scrap metal.");
+            Debug.Log("Turret is already at maximum level.");
         }
     }
 

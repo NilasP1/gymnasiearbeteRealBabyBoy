@@ -3,81 +3,182 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class StepLogic : MonoBehaviour
 {
+    [Header("Leg References")]
     public List<GameObject> StepTargetPoints = new List<GameObject>();
     public List<GameObject> FeetColliders = new List<GameObject>();
 
+    [Header("Ground Detection")]
     public float RaycastDistanceFromFeet = 2f;
     public LayerMask IgnoreFeet;
 
-    [SerializeField] private float duration = 2f;
-    [SerializeField] private float waveHeight = 3f;
+    [Header("Step Settings")]
+    [SerializeField] private float duration = 0.4f;
+    [SerializeField] private float waveHeight = 0.5f;
     [SerializeField] private float stepDistance = 0.5f;
+    [SerializeField] private float groupDelay = 0.1f;
+    public bool IsGrabbing = false;
+
+    [Header("Emergency Step")]
+    [SerializeField] private float emergencyStepDistance = 1.5f;
+
+    [Header("Movement")]
+    [SerializeField] private float minimumMovementSpeed = 0.1f;
+
+    [Header("Tripod Groups")]
+    [SerializeField]
+    private int[] legGroups =
+    {
+        0, 1, 0, 1, 1, 0, 1, 0
+    };
 
     private List<bool> isLerping = new List<bool>();
 
+    private Dictionary<GameObject, Vector3> hits = new();
+
+    private NavMeshAgent agent;
+
+    private int activeGroup = 0;
+
+    private bool switchingGroups = false;
+
+    private float lastGroupSwitchTime;
+
     private void Start()
     {
-        // Create one lerping state for each leg
+        agent = GetComponent<NavMeshAgent>();
+
+        if (StepTargetPoints.Count != FeetColliders.Count)
+        {
+            Debug.LogError(
+                "StepTargetPoints and FeetColliders must have the same number of elements!"
+            );
+
+            enabled = false;
+            return;
+        }
+
+        if (legGroups.Length != StepTargetPoints.Count)
+        {
+            Debug.LogError(
+                "You need one tripod group per leg!"
+            );
+
+            enabled = false;
+            return;
+        }
+
         for (int i = 0; i < StepTargetPoints.Count; i++)
         {
             isLerping.Add(false);
         }
-    }
 
-    private Dictionary<GameObject, Vector3> hits = new();
+        lastGroupSwitchTime = Time.time;
+    }
 
     private void Update()
     {
+        if (IsGrabbing)
+            return;
+
+        // Check spider movement speed
+        float movementSpeed = agent != null
+            ? agent.velocity.magnitude
+            : 0f;
+
+        // Don't step when stationary
+        if (movementSpeed < minimumMovementSpeed)
+            return;
+
+        // Switch groups when all legs have finished
+        if (!switchingGroups && !isLerping.Any(x => x))
+        {
+            if (Time.time - lastGroupSwitchTime >= groupDelay)
+            {
+                StartCoroutine(SwitchGroups());
+            }
+        }
+
         for (int i = 0; i < StepTargetPoints.Count; i++)
         {
+            if (isLerping[i])
+                continue;
+
             GameObject targetPoint = StepTargetPoints[i];
 
-            // Check distance between target point and feet collider
-            float distance = Vector3.Distance(
-                targetPoint.transform.position,
-                FeetColliders[i].transform.position
+            Vector3 targetPosition = targetPoint.transform.position;
+            Vector3 footPosition = FeetColliders[i].transform.position;
+
+            // Calculate horizontal distance only
+            Vector2 flatTarget = new Vector2(
+                targetPosition.x,
+                targetPosition.z
             );
 
-            // Only move the leg if the distance is greater than our threshold
-            if (distance > stepDistance && !isLerping[i])
-            {
-                Vector3 offsetY = Vector3.up * RaycastDistanceFromFeet;
+            Vector2 flatFoot = new Vector2(
+                footPosition.x,
+                footPosition.z
+            );
 
-                Vector3 feetRayOrigin =
-                    FeetColliders[i].transform.position + offsetY;
+            float distance = Vector2.Distance(
+                flatTarget,
+                flatFoot
+            );
+
+            // Normal tripod stepping
+            bool normalStep =
+                legGroups[i] == activeGroup &&
+                distance > stepDistance;
+
+            // Emergency stepping overrides tripod groups
+            bool emergencyStep =
+                distance >= emergencyStepDistance;
+
+            if (normalStep || emergencyStep)
+            {
+                Vector3 rayOrigin =
+                    footPosition +
+                    Vector3.up * RaycastDistanceFromFeet;
 
                 if (Physics.Raycast(
-                    feetRayOrigin,
+                    rayOrigin,
                     Vector3.down,
                     out RaycastHit groundHit,
-                    Mathf.Infinity,
+                    RaycastDistanceFromFeet * 2f,
                     IgnoreFeet))
                 {
-                    Debug.DrawLine(feetRayOrigin, groundHit.point, Color.red);
+                    Debug.DrawLine(
+                        rayOrigin,
+                        groundHit.point,
+                        emergencyStep ? Color.red : Color.green
+                    );
 
-                    if (hits.ContainsKey(FeetColliders[i]))
-                    {
-                        hits[FeetColliders[i]] = groundHit.point;
-                    }
-                    else
-                    {
-                        hits.Add(FeetColliders[i], groundHit.point);
-                    }
+                    hits[FeetColliders[i]] = groundHit.point;
 
-                    if (isLerping.Count(x => x) < 4)
-                    {
-                        StartCoroutine(WaveLerp(
-                            targetPoint.transform,
-                            groundHit.point,
-                            i
-                        ));
-                    }
+                    StartCoroutine(WaveLerp(
+                        targetPoint.transform,
+                        groundHit.point,
+                        i
+                    ));
                 }
             }
         }
+    }
+
+    private IEnumerator SwitchGroups()
+    {
+        switchingGroups = true;
+
+        yield return new WaitForSeconds(groupDelay);
+
+        activeGroup = 1 - activeGroup;
+
+        lastGroupSwitchTime = Time.time;
+
+        switchingGroups = false;
     }
 
     private void OnDrawGizmos()
@@ -90,26 +191,39 @@ public class StepLogic : MonoBehaviour
         }
     }
 
-    public IEnumerator WaveLerp(Transform target, Vector3 finishPos, int index)
+    public IEnumerator WaveLerp(
+        Transform target,
+        Vector3 finishPos,
+        int index)
     {
-        //yield return new WaitForSeconds(Random.value * 0.2f); // Add a small random delay to make the movement look more natural
-
         Vector3 startPos = target.position;
+
         float elapsed = 0f;
 
         isLerping[index] = true;
 
         while (elapsed < duration)
         {
+            if(IsGrabbing)
+            {
+                isLerping[index] = false;
+                yield break;
+            }
+
             elapsed += Time.deltaTime;
 
             float t = Mathf.Clamp01(elapsed / duration);
 
             float smoothT = Mathf.SmoothStep(0f, 1f, t);
 
-            Vector3 pos = Vector3.Lerp(startPos, finishPos, smoothT);
+            Vector3 pos = Vector3.Lerp(
+                startPos,
+                finishPos,
+                smoothT
+            );
 
-            float lift = Mathf.Sin(t * Mathf.PI) * waveHeight;
+            float lift =
+                Mathf.Sin(t * Mathf.PI) * waveHeight;
 
             pos.y += lift;
 
