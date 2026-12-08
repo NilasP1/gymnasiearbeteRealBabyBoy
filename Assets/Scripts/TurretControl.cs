@@ -7,8 +7,6 @@ public class TurretControl : MonoBehaviour
     public Transform TurretGunTop;
     public Transform CarTransform;
     public ParticleSystem MuzzleFlash;
-    public ParticleSystem ZombieDeathBlood;
-    public ParticleSystem ScrapMetalParticles;
     public ScrapMetalManager ScrapMetalManager;
     public Camera MainCamera;
 
@@ -80,7 +78,16 @@ public class TurretControl : MonoBehaviour
         // Shoot when aimed and cooldown is finished
         if (angle <= AimTolerance && Time.time >= nextShootTime)
         {
-            Shoot();
+            // Play Muzzle flash
+            MuzzleFlash.Play();
+
+            // Camera Shake
+            cameraShake.ShakeCamera();
+
+            currentTarget.GetComponent<walkerAI>().Death(currentTarget);
+
+            // Start shooting cooldown
+            nextShootTime = Time.time + ShootingCooldown;
         }
     }
 
@@ -141,61 +148,6 @@ public class TurretControl : MonoBehaviour
                 currentTarget = zombie.transform;
             }
         }
-    }
-
-    void Shoot()
-    {
-        if (currentTarget == null)
-            return;
-
-        // Play Muzzle flash
-        MuzzleFlash.Play();
-
-        // Camera Shake
-        cameraShake.ShakeCamera();
-
-        // create a clone of the zombie blod and play the system for one loop and then delete it
-        ParticleSystem particle = Instantiate(
-        ZombieDeathBlood,
-        currentTarget.position,
-        ZombieDeathBlood.transform.rotation
-        );
-
-        //create a clone of the scrap metal particles and set it to active and play the system for one loop and then delete it
-        ParticleSystem scrapParticle = Instantiate(
-            ScrapMetalParticles,
-            currentTarget.position,
-            ScrapMetalParticles.transform.rotation
-        );
-
-        particle.gameObject.SetActive(true);
-        scrapParticle.gameObject.SetActive(true);
-
-        // Keep it independent of the target transform
-        particle.transform.SetParent(null);
-        scrapParticle.transform.SetParent(null);
-
-        // Prevent looping
-        var main = particle.main;
-        main.loop = false;
-
-        var scrapMain = scrapParticle.main;
-        scrapMain.loop = false;
-
-        // Play once
-        particle.Play();
-        scrapParticle.Play();
-
-        // Destroy after the particle system has finished
-        Destroy(particle.gameObject, main.duration + main.startLifetime.constantMax);
-        Destroy(scrapParticle.gameObject, scrapMain.duration + scrapMain.startLifetime.constantMax);
-
-        Destroy(currentTarget.gameObject);
-
-        currentTarget = null;
-
-        // Start shooting cooldown
-        nextShootTime = Time.time + ShootingCooldown;
     }
 
     public void UpgradeTurret()

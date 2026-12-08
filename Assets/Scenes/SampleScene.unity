@@ -34993,6 +34993,72 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 16
   m_IsActive: 1
+--- !u!1001 &802233901
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5669246471909640947, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_Name
+      value: VFX_Blood_02
+      objectReference: {fileID: 0}
+    - target: {fileID: 5669246471909640947, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8477969996674303904, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 11.343345
+      objectReference: {fileID: 0}
+    - target: {fileID: 8477969996674303904, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 10.475
+      objectReference: {fileID: 0}
+    - target: {fileID: 8477969996674303904, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -38.94714
+      objectReference: {fileID: 0}
+    - target: {fileID: 8477969996674303904, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8477969996674303904, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8477969996674303904, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8477969996674303904, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8477969996674303904, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 8477969996674303904, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8477969996674303904, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+--- !u!198 &802233902 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 1375353507806458937, guid: bfd016bff164dfc4aac33a0563922772, type: 3}
+  m_PrefabInstance: {fileID: 802233901}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &802619536
 Transform:
   m_ObjectHideFlags: 0
@@ -35570,6 +35636,72 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: cbdf54dd7a2ad4245a1dd6ccba9cc813, type: 3}
+--- !u!1001 &819866527
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4402744080923607039, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 14.430096
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402744080923607039, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 10.52
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402744080923607039, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -40.162033
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402744080923607039, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402744080923607039, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402744080923607039, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402744080923607039, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402744080923607039, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402744080923607039, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402744080923607039, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8782009059513614302, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_Name
+      value: VFX_Blood_01
+      objectReference: {fileID: 0}
+    - target: {fileID: 8782009059513614302, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+--- !u!198 &819866528 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 3642160410948286680, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
+  m_PrefabInstance: {fileID: 819866527}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &820394452
 GameObject:
   m_ObjectHideFlags: 0
@@ -40849,11 +40981,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::walkerAI
   player: {fileID: 1573845645}
   checkPlayerAgro: {fileID: 616985394}
+  carController: {fileID: 1138652402}
   roamingRange: 10
   ChaseSpeed: 1.5
   RoamSpeed: 0.5
   isTouchingCar: 0
   visionCheckInterval: 0.15
+  KillSpeed: 1
+  ZombieDeathBlood: {fileID: 653465215}
+  ScrapMetalParticles: {fileID: 992777166}
+  ZombieDeathImpact1: {fileID: 819866528}
+  ZombieDeathImpact2: {fileID: 802233902}
   ambientSource: {fileID: 960104573}
   ambientSounds:
   - {fileID: 8300000, guid: 69812e02fdf6c421a938309cc2d45922, type: 3}
@@ -54866,6 +55004,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  _currentForwardSpeed: 0
 --- !u!4 &1138652405 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7521549704240450447, guid: 773154af331fe674ea42c3f54e096c82, type: 3}
@@ -54913,8 +55052,6 @@ MonoBehaviour:
   TurretGunTop: {fileID: 611754814}
   CarTransform: {fileID: 1138652405}
   MuzzleFlash: {fileID: 978454185}
-  ZombieDeathBlood: {fileID: 653465215}
-  ScrapMetalParticles: {fileID: 992777166}
   ScrapMetalManager: {fileID: 974032125}
   MainCamera: {fileID: 330585545}
   TurretLevel: 0
@@ -56030,26 +56167,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb81288b95077364895b7a5d4fa4f748, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  circleRadius: 20
+  circleRadius: 15
   player: {fileID: 1573845645}
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 128
-  groundRayHeight: 50
-  groundRayDistance: 100
-  SpawnHeightAboveGround: 0
-  navMeshSampleDistance: 2
-  currentSpawnPointIndex: 0
   spawnPointCount: 20
+  SpawnHeightAboveGround: 0
+  horizontalRayHeight: 1.5
+  groundRayHeight: 1
+  groundRayDistance: 1
+  playerMoveThreshold: 1
   Zombies: []
   CurrentzombieCount: 0
   MaxZombieCount: 5
-  ZombieDespawnRadius: 50
+  ZombieDespawnRadius: 30
   zombiePrefab: {fileID: 960104565}
-  spawnPointUpdateInterval: 0.2
-  playerMoveThreshold: 1
-  zombieSpawnInterval: 2
+  zombieSpawnInterval: 0.3
   despawnCheckInterval: 0.5
+  navMeshSampleDistance: 2
+  currentSpawnPointIndex: 0
 --- !u!4 &1170431199
 Transform:
   m_ObjectHideFlags: 0
@@ -172258,3 +172392,5 @@ SceneRoots:
   - {fileID: 1106159921}
   - {fileID: 992777167}
   - {fileID: 1448838847}
+  - {fileID: 802233901}
+  - {fileID: 819866527}

@@ -106,12 +106,12 @@ public class LootableObject : MonoBehaviour
     {
         return quality switch
         {
-            LootableObjectQuality.Normal => 250f,
-            LootableObjectQuality.Improved => 350f,
-            LootableObjectQuality.Reinforced => 450f,
-            LootableObjectQuality.Armored => 550f,
-            LootableObjectQuality.MilitaryGrade => 650f,
-            _ => 250f
+            LootableObjectQuality.Normal => 400f,
+            LootableObjectQuality.Improved => 450f,
+            LootableObjectQuality.Reinforced => 550f,
+            LootableObjectQuality.Armored => 700f,
+            LootableObjectQuality.MilitaryGrade => 800f,
+            _ => 400f
         };
     }
 
@@ -119,12 +119,12 @@ public class LootableObject : MonoBehaviour
     {
         return quality switch
         {
-            LootableObjectQuality.Normal => 30f,
-            LootableObjectQuality.Improved => 50f,
-            LootableObjectQuality.Reinforced => 70f,
-            LootableObjectQuality.Armored => 90f,
-            LootableObjectQuality.MilitaryGrade => 100f,
-            _ => 30f
+            LootableObjectQuality.Normal => 50f,
+            LootableObjectQuality.Improved => 80f,
+            LootableObjectQuality.Reinforced => 100f,
+            LootableObjectQuality.Armored => 120f,
+            LootableObjectQuality.MilitaryGrade => 150f,
+            _ => 50f
         };
     }
 

@@ -1,9 +1,10 @@
 
+using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
+using UnityEditor.Rendering.LookDev;
 using UnityEngine;
 using UnityEngine.AI;
-using System.Collections.Generic;
 
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(Animator))]
@@ -11,11 +12,18 @@ public class walkerAI : MonoBehaviour
 {
     public Transform player;
     public CheckPlayerAgro checkPlayerAgro;
+    public CarController carController;
     public float roamingRange = 10f;
     [SerializeField] private float ChaseSpeed;
     [SerializeField] private float RoamSpeed;
     [SerializeField] private bool isTouchingCar = false;
     [SerializeField] private float visionCheckInterval = 0.15f;
+    [SerializeField] private float KillSpeed = 1.0f;
+
+    public ParticleSystem ZombieDeathBlood;
+    public ParticleSystem ScrapMetalParticles;
+    public ParticleSystem ZombieDeathImpact1;
+    public ParticleSystem ZombieDeathImpact2;
 
     private float visionTimer;
     private bool canSeePlayer;
@@ -98,7 +106,13 @@ public class walkerAI : MonoBehaviour
         if (!agent.isOnNavMesh) // maybe prone to error, remove if no work later
             return;
 
-        // Stop if the enemy is touching the players car 
+        if (isTouchingCar && carController._currentForwardSpeed >= KillSpeed)
+        {
+            Death(this.gameObject.transform);
+            return; 
+        }
+
+
         if (isTouchingCar)
         {
             agent.isStopped = true;
@@ -153,6 +167,78 @@ public class walkerAI : MonoBehaviour
                 isRunning = false;
             }
         }
+    }
+
+    public void Death(Transform currentTarget)
+    {
+        if (currentTarget == null)
+            return;
+
+        // create a clone of the zombie blod and play the system for one loop and then delete it
+        ParticleSystem particle = Instantiate(
+        ZombieDeathBlood,
+        currentTarget.position,
+        ZombieDeathBlood.transform.rotation
+        );
+
+        //create a clone of the scrap metal particles and set it to active and play the system for one loop and then delete it
+        ParticleSystem scrapParticle = Instantiate(
+            ScrapMetalParticles,
+            currentTarget.position,
+            ScrapMetalParticles.transform.rotation
+        );
+
+        ParticleSystem impact1 = Instantiate(
+            ZombieDeathImpact1,
+            currentTarget.position,
+            ZombieDeathImpact1.transform.rotation
+        );
+
+        ParticleSystem impact2 = Instantiate(
+            ZombieDeathImpact2,
+            currentTarget.position,
+            ZombieDeathImpact2.transform.rotation
+        );
+
+        impact1.gameObject.SetActive(true);
+        impact2.gameObject.SetActive(true);
+        particle.gameObject.SetActive(true);
+        scrapParticle.gameObject.SetActive(true);
+
+        // Keep it independent of the target transform
+        impact1.transform.SetParent(null);
+        impact2.transform.SetParent(null);
+        particle.transform.SetParent(null);
+        scrapParticle.transform.SetParent(null);
+
+        // Prevent looping
+        var impact1Main = impact1.main;
+        impact1Main.loop = false;
+
+        var impact2Main = impact2.main;
+        impact2Main.loop = false;
+
+        var main = particle.main;
+        main.loop = false;
+
+        var scrapMain = scrapParticle.main;
+        scrapMain.loop = false;
+
+        // Play once
+        impact1.Play();
+        impact2.Play();
+        particle.Play();
+        scrapParticle.Play();
+
+        // Destroy after the particle system has finished
+        Destroy(impact1.gameObject, impact1Main.duration + impact1Main.startLifetime.constantMax);
+        Destroy(impact2.gameObject, impact2Main.duration + impact2Main.startLifetime.constantMax);
+        Destroy(particle.gameObject, main.duration + main.startLifetime.constantMax);
+        Destroy(scrapParticle.gameObject, scrapMain.duration + scrapMain.startLifetime.constantMax);
+
+        Destroy(currentTarget.gameObject);
+
+        currentTarget = null;
     }
 
     public void AttackCar()

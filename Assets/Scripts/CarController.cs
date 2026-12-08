@@ -68,7 +68,7 @@ public class CarController : MonoBehaviour
 
     private float _currentMotorTorque = 0f;
     private float _currentSteerRange = 0f;
-    private float _currentForwardSpeed = 0f;
+    public float _currentForwardSpeed = 0f;
     private float _currentSpeedFactor = 0f;
     private Transform _lastCameraParent = null;
     private Vector3 _lastCameraLocalPos;
