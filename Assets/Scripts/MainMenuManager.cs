@@ -78,7 +78,17 @@ public class MainMenuManager : MonoBehaviour
             }
         }
     }
+    public void ChangeFullscreen(bool enabled)
+    {
+        Screen.fullScreen = enabled;
 
+        Debug.Log("Fullscreen: " + Screen.fullScreen);
+    }
+
+    public void ChangeBrightness(float value)
+    {
+        _GameSettings.Brightness = value;
+    }
     public void ChangeMasterVolume(float value)
     {
         float volume = Mathf.Log10(Mathf.Max(value, 0.0001f)) * 20f;
