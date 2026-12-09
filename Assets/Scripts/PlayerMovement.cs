@@ -12,6 +12,8 @@ public class PlayerMovement : MonoBehaviour
 
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private CameraShake cameraShake;
+    [SerializeField] private GameSettings gameSettings;
+
     public float mouseSensitivity = 100f;
 
     private Vector3 initialCameraPosition;
@@ -32,6 +34,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void Start()
     {
+        cameraTransform.gameObject.GetComponent<Camera>().fieldOfView = gameSettings.FOV;
+
         initialCameraPosition = cameraTransform.localPosition;
         // Lock the cursor and make it invisible
         Cursor.lockState = CursorLockMode.Locked;

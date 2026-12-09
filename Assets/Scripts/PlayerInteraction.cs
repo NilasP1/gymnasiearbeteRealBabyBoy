@@ -34,6 +34,7 @@ public class PlayerInteraction : MonoBehaviour
             else if (hit.collider.CompareTag("Fuel"))
             {
                 _victoryManager.PickUpFuel(hit.collider.gameObject);
+                Debug.Log("Picked up a fuel");
             }
             else if (hit.collider.CompareTag("EscapePlane"))
             {
