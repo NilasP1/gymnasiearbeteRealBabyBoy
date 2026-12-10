@@ -14,5 +14,12 @@ public class PlayerHealth : MonoBehaviour
     public void PlayerTakeDamage(float amount)
     {
         CurrentPlayerHealth -= amount;
+
+        if (CurrentPlayerHealth <= 0)
+        {
+            CurrentPlayerHealth = 0;
+            // Handle player death or game over logic here
+            Debug.Log("Player is dead!");
+        }
     }
 }
