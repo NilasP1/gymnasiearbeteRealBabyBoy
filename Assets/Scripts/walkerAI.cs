@@ -94,7 +94,6 @@ public class walkerAI : MonoBehaviour
     {
         if (other.CompareTag("EnemyStop"))
         {
-            Debug.Log("Touched Car " + other.name);
             isTouchingCar = true;
         }
     }
@@ -104,7 +103,6 @@ public class walkerAI : MonoBehaviour
     {
         if (other.CompareTag("EnemyStop"))
         {
-            Debug.Log("Exited car touch");
             isTouchingCar = false;
         }
     }
