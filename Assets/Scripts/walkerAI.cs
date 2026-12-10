@@ -1,7 +1,5 @@
 
 using System.Collections.Generic;
-using System.Linq;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -12,12 +10,26 @@ public class walkerAI : MonoBehaviour
     public Transform player;
     public CheckPlayerAgro checkPlayerAgro;
     public CarController carController;
+    public PlayerHealth playerHealth;
+    public CarHealth carHealth;
+
     public float roamingRange = 10f;
+
     [SerializeField] private float ChaseSpeed;
     [SerializeField] private float RoamSpeed;
     [SerializeField] private bool isTouchingCar = false;
     [SerializeField] private float visionCheckInterval = 0.15f;
     [SerializeField] private float KillSpeed = 1.0f;
+
+    // PLAYER ATTACK
+    [Header("Player Attack")]
+    [SerializeField] private float attackRange = 1.8f;
+    [SerializeField] private float attackAnimationDuration = 1.0f;
+    [SerializeField] private float AttackDamagePlayer = 1.0f;
+    [SerializeField] private float AttackDamageCar = 1.0f;
+
+    private bool isAttacking = false;
+    private float attackTimer = 0f;
 
     public ParticleSystem ZombieDeathBlood;
     public ParticleSystem ScrapMetalParticles;
@@ -27,6 +39,7 @@ public class walkerAI : MonoBehaviour
     private float visionTimer;
     private bool canSeePlayer;
     private bool isRunning;
+
     private NavMeshAgent agent;
     private Animator animator;
 
@@ -39,7 +52,6 @@ public class walkerAI : MonoBehaviour
     public float maxAmbientInterval = 8f;
 
     private float ambientTimer;
-    private int nextAmbientSound = 0;
 
     // FOOTSTEP SOUNDS
     [Header("Footstep Sounds")]
@@ -52,16 +64,18 @@ public class walkerAI : MonoBehaviour
     private float footstepTimer;
     private bool playFirstFootstep = true;
 
+
     void Start()
     {
         animator = GetComponent<Animator>();
-
         agent = GetComponent<NavMeshAgent>();
 
         if (player == null)
         {
             GameObject p = GameObject.FindGameObjectWithTag("Player");
-            if (p != null) player = p.transform;
+
+            if (p != null)
+                player = p.transform;
         }
 
         if (checkPlayerAgro == null)
@@ -75,6 +89,7 @@ public class walkerAI : MonoBehaviour
         footstepTimer = footstepInterval;
     }
 
+
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("EnemyStop"))
@@ -83,6 +98,7 @@ public class walkerAI : MonoBehaviour
             isTouchingCar = true;
         }
     }
+
 
     private void OnTriggerExit(Collider other)
     {
@@ -93,25 +109,27 @@ public class walkerAI : MonoBehaviour
         }
     }
 
+
     void Update()
     {
-        // Sound systems run independently of player detection
         HandleAmbientSounds();
         HandleFootsteps();
 
         if (player == null || checkPlayerAgro == null)
             return;
 
-        if (!agent.isOnNavMesh) // maybe prone to error, remove if no work later
+        if (!agent.isOnNavMesh)
             return;
 
-        if (isTouchingCar && carController._currentForwardSpeed >= KillSpeed)
+        // CAR DEATH
+        if (isTouchingCar && carController != null &&
+            carController._currentForwardSpeed >= KillSpeed)
         {
-            Death(this.gameObject.transform);
-            return; 
+            Death(transform);
+            return;
         }
 
-
+        // CAR ATTACK
         if (isTouchingCar)
         {
             agent.isStopped = true;
@@ -120,11 +138,8 @@ public class walkerAI : MonoBehaviour
             AttackCar();
             return;
         }
-        else
-        {
-            agent.isStopped = false;
-        }
 
+        // PLAYER VISIBILITY
         if (checkPlayerAgro.PlayerInAgroRange)
         {
             visionTimer -= Time.deltaTime;
@@ -140,25 +155,98 @@ public class walkerAI : MonoBehaviour
             canSeePlayer = false;
         }
 
-        if (checkPlayerAgro.PlayerInAgroRange && canSeePlayer) // Is agitated and running towards player
-        {
-            agent.speed = ChaseSpeed;
-            agent.SetDestination(player.position);
 
-            if (!isRunning)
-            {
-                animator.SetTrigger("PlayRun");
-                isRunning = true;
-            }
-        }
-        else if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.5f) // Random roam, no aggro
+        // PLAYER AGRO
+        if (checkPlayerAgro.PlayerInAgroRange)
         {
+            float distanceToPlayer = Vector3.Distance(
+                transform.position,
+                player.position
+            );
+
+            // ATTACK PLAYER
+            if (distanceToPlayer <= attackRange)
+            {
+                agent.isStopped = true;
+                agent.ResetPath();
+
+                // Stop running animation
+                if (isRunning)
+                {
+                    animator.SetTrigger("PlayWalk");
+                    isRunning = false;
+                }
+
+                // Attack timer
+                if (isAttacking)
+                {
+                    attackTimer -= Time.deltaTime;
+
+                    if (attackTimer <= 0f)
+                    {
+                        isAttacking = false;
+                    }
+                }
+
+                // Start another attack
+                if (!isAttacking)
+                {
+                    isAttacking = true;
+                    attackTimer = attackAnimationDuration;
+
+                    AttackPlayer();
+                }
+
+                return;
+            }
+
+            // CHASE PLAYER
+            if (canSeePlayer)
+            {
+                isAttacking = false;
+                attackTimer = 0f;
+
+                agent.isStopped = false;
+                agent.speed = ChaseSpeed;
+                agent.SetDestination(player.position);
+
+                if (!isRunning)
+                {
+                    animator.SetTrigger("PlayRun");
+                    isRunning = true;
+                }
+
+                return;
+            }
+
+            // Player nearby but not visible.
+            // Don't roam.
+            return;
+        }
+
+
+        // PLAYER OUTSIDE AGRO RANGE
+        isAttacking = false;
+        attackTimer = 0f;
+
+        // ROAMING
+        if (!agent.pathPending &&
+            agent.remainingDistance <= agent.stoppingDistance + 0.5f)
+        {
+            agent.isStopped = false;
             agent.speed = RoamSpeed;
 
-            Vector3 randomPoint = transform.position + Random.insideUnitSphere * roamingRange;
+            Vector3 randomPoint = transform.position +
+                Random.insideUnitSphere * roamingRange;
 
-            if (NavMesh.SamplePosition(randomPoint, out NavMeshHit hit, roamingRange, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(
+                randomPoint,
+                out NavMeshHit hit,
+                roamingRange,
+                NavMesh.AllAreas))
+            {
                 agent.SetDestination(hit.position);
+            }
 
             if (isRunning)
             {
@@ -168,19 +256,43 @@ public class walkerAI : MonoBehaviour
         }
     }
 
+
+    // PLAYER ATTACK
+    public void AttackPlayer()
+    {
+        if (playerHealth != null)
+        {
+            playerHealth.PlayerTakeDamage(AttackDamagePlayer);
+        }
+
+        animator.SetTrigger("PlayAttack");
+    }
+
+
+    // CAR ATTACK
+    public void AttackCar()
+    {
+        if (carHealth != null)
+        {
+            carHealth.CarTakeDamage(AttackDamageCar);
+        }
+
+        animator.SetTrigger("PlayAttack");
+    }
+
+
+    // DEATH
     public void Death(Transform currentTarget)
     {
         if (currentTarget == null)
             return;
 
-        // create a clone of the zombie blod and play the system for one loop and then delete it
         ParticleSystem particle = Instantiate(
-        ZombieDeathBlood,
-        currentTarget.position,
-        ZombieDeathBlood.transform.rotation
+            ZombieDeathBlood,
+            currentTarget.position,
+            ZombieDeathBlood.transform.rotation
         );
 
-        //create a clone of the scrap metal particles and set it to active and play the system for one loop and then delete it
         ParticleSystem scrapParticle = Instantiate(
             ScrapMetalParticles,
             currentTarget.position,
@@ -204,13 +316,11 @@ public class walkerAI : MonoBehaviour
         particle.gameObject.SetActive(true);
         scrapParticle.gameObject.SetActive(true);
 
-        // Keep it independent of the target transform
         impact1.transform.SetParent(null);
         impact2.transform.SetParent(null);
         particle.transform.SetParent(null);
         scrapParticle.transform.SetParent(null);
 
-        // Prevent looping
         var impact1Main = impact1.main;
         impact1Main.loop = false;
 
@@ -223,28 +333,28 @@ public class walkerAI : MonoBehaviour
         var scrapMain = scrapParticle.main;
         scrapMain.loop = false;
 
-        // Play once
         impact1.Play();
         impact2.Play();
         particle.Play();
         scrapParticle.Play();
 
-        // Destroy after the particle system has finished
-        Destroy(impact1.gameObject, impact1Main.duration + impact1Main.startLifetime.constantMax);
-        Destroy(impact2.gameObject, impact2Main.duration + impact2Main.startLifetime.constantMax);
-        Destroy(particle.gameObject, main.duration + main.startLifetime.constantMax);
-        Destroy(scrapParticle.gameObject, scrapMain.duration + scrapMain.startLifetime.constantMax);
+        Destroy(impact1.gameObject,
+            impact1Main.duration + impact1Main.startLifetime.constantMax);
+
+        Destroy(impact2.gameObject,
+            impact2Main.duration + impact2Main.startLifetime.constantMax);
+
+        Destroy(particle.gameObject,
+            main.duration + main.startLifetime.constantMax);
+
+        Destroy(scrapParticle.gameObject,
+            scrapMain.duration + scrapMain.startLifetime.constantMax);
 
         Destroy(currentTarget.gameObject);
-
-        currentTarget = null;
     }
 
-    public void AttackCar()
-    {
 
-    }
-
+    // LINE OF SIGHT
     bool CanSeePlayer()
     {
         Vector3 dir = player.position - transform.position;
@@ -267,8 +377,8 @@ public class walkerAI : MonoBehaviour
         return false;
     }
 
-    // AMBIENT SOUND SYSTEM
 
+    // AMBIENT SOUND SYSTEM
     void HandleAmbientSounds()
     {
         if (ambientSource == null || ambientSounds.Count == 0)
@@ -286,6 +396,7 @@ public class walkerAI : MonoBehaviour
             );
         }
     }
+
 
     void PlayAmbientSound()
     {
@@ -305,8 +416,8 @@ public class walkerAI : MonoBehaviour
         ambientSource.PlayOneShot(clip);
     }
 
-    // FOOTSTEP SOUND SYSTEM
 
+    // FOOTSTEP SOUND SYSTEM
     void HandleFootsteps()
     {
         if (footstepSource == null || agent == null)
@@ -319,7 +430,6 @@ public class walkerAI : MonoBehaviour
             if (footstepTimer <= 0f)
             {
                 PlayFootstep();
-
                 footstepTimer = footstepInterval;
             }
         }
@@ -328,6 +438,7 @@ public class walkerAI : MonoBehaviour
             footstepTimer = footstepInterval;
         }
     }
+
 
     void PlayFootstep()
     {

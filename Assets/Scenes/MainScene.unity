@@ -41870,12 +41870,18 @@ MonoBehaviour:
   player: {fileID: 1573845645}
   checkPlayerAgro: {fileID: 616985394}
   carController: {fileID: 1138652402}
+  playerHealth: {fileID: 1573845656}
+  carHealth: {fileID: 1138652412}
   roamingRange: 10
   ChaseSpeed: 1.5
   RoamSpeed: 0.5
   isTouchingCar: 0
   visionCheckInterval: 0.15
-  KillSpeed: 1
+  KillSpeed: 4
+  attackRange: 1.5
+  attackAnimationDuration: 1
+  AttackDamagePlayer: 1
+  AttackDamageCar: 1
   ZombieDeathBlood: {fileID: 653465215}
   ScrapMetalParticles: {fileID: 992777166}
   ZombieDeathImpact1: {fileID: 819866528}
@@ -41903,7 +41909,7 @@ NavMeshAgent:
   m_GameObject: {fileID: 960104565}
   m_Enabled: 1
   m_AgentTypeID: 0
-  m_Radius: 0.5
+  m_Radius: 0.2
   m_Speed: 1
   m_Acceleration: 8
   avoidancePriority: 50
@@ -76684,6 +76690,20 @@ MonoBehaviour:
   ShootingCooldown: 1
   AimOffset: {x: 0, y: 1, z: 0}
   cameraShake: {fileID: 330585548}
+--- !u!114 &1138652412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1138652401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19847a3d41a555b45bef0797c4e084da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  CurrentCarHealth: 0
+  MaxCarHealth: 5000
 --- !u!1 &1140643790
 GameObject:
   m_ObjectHideFlags: 0
@@ -90011,6 +90031,7 @@ GameObject:
   - component: {fileID: 1573845653}
   - component: {fileID: 1573845654}
   - component: {fileID: 1573845655}
+  - component: {fileID: 1573845656}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -90447,6 +90468,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDifficultyZones
   difficultyControler: {fileID: 1065389733}
+--- !u!114 &1573845656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1573845644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe6262edfd4cbc24384a4d5cd5188fc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  CurrentPlayerHealth: 0
+  MaxPlayerHealth: 100
 --- !u!1 &1580361360
 GameObject:
   m_ObjectHideFlags: 0
@@ -175789,6 +175824,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 980142589657456113, guid: 773154af331fe674ea42c3f54e096c82, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1138652409}
+    - targetCorrespondingSourceObject: {fileID: 980142589657456113, guid: 773154af331fe674ea42c3f54e096c82, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1138652412}
   m_SourcePrefab: {fileID: 100100000, guid: 773154af331fe674ea42c3f54e096c82, type: 3}
 --- !u!23 &5365340706312036008
 MeshRenderer:
