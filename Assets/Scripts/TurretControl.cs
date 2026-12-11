@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using TMPro;
 
 public class TurretControl : MonoBehaviour
 {
@@ -9,6 +10,7 @@ public class TurretControl : MonoBehaviour
     public ParticleSystem MuzzleFlash;
     public ScrapMetalManager ScrapMetalManager;
     public Camera MainCamera;
+    public TextMeshProUGUI ScrapMetalForNextLevelText;
 
     [Header("Settings")]
     public CurrentTurretLevel TurretLevel = CurrentTurretLevel.Normal;
@@ -24,6 +26,13 @@ public class TurretControl : MonoBehaviour
     private Transform currentTarget;
     private Coroutine shakeCoroutine;
     private float nextShootTime = 0f;
+
+    private void Start()
+    {
+        float Cost = ((int)TurretLevel + 1) * 100;
+
+        ScrapMetalForNextLevelText.text = "Scrap metal for next level: " + Cost;
+    }
 
     void Update()
     {
@@ -160,6 +169,8 @@ public class TurretControl : MonoBehaviour
             {
                 ScrapMetalManager.ScrapMetalCount -= upgradeCost;
                 TurretLevel++;
+
+                ScrapMetalForNextLevelText.text = "Scrap metal for next level: " + ((int)TurretLevel + 1) * 100;
 
                 Debug.Log("Turret upgraded to: " + TurretLevel);
             }

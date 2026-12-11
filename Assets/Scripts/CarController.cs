@@ -205,7 +205,7 @@ public class CarController : MonoBehaviour
         _lastCameraLocalPos = _mainCamera.transform.localPosition;
 
         _mainCamera.transform.SetParent(transform);
-        _lastCameraParent.transform.SetParent(transform, false);
+        _lastCameraParent.transform.SetParent(transform);
         _lastCameraParent.transform.localPosition = _lastCameraParentOffset;
         _defaultFov = _mainCamera.fieldOfView;
 
