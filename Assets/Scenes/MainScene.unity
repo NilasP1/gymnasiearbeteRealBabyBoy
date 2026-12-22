@@ -59772,8 +59772,8 @@ MonoBehaviour:
   hoardZombieCount: 0
   zombieAmountMultiplier: 1.5
   randomHoardEnabled: 1
-  minTimeBetweenHoards: 5
-  maxTimeBetweenHoards: 5
+  minTimeBetweenHoards: 120
+  maxTimeBetweenHoards: 300
   hoardDuration: 60
   hoardAnnouncement: {fileID: 1384058410}
   fadeDuration: 1.5
