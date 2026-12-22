@@ -2,11 +2,12 @@ using System.Collections;
 using System;
 using UnityEngine;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 
 public class DifficultyControler : MonoBehaviour
 {
     [SerializeField] private ZombieManager zombieManager;
-    [SerializeField] private Difficulty currentDifficulty;
+    public Difficulty currentDifficulty;
 
     [SerializeField] private int EasyZombieCount = 5;
     [SerializeField] private int NormalZombieCount = 10;
@@ -15,6 +16,8 @@ public class DifficultyControler : MonoBehaviour
     [SerializeField] private int expertZombieCount = 50;
     [SerializeField] private int HyperMegaUltraDeluxeMaxExtremeEliteDifficultZombieCount = 100;
 
+    public bool CurrentlyHoardEventActive = false;
+
     public void SetDifficulty(Difficulty difficulty)
     {
         currentDifficulty = difficulty;
@@ -22,23 +25,36 @@ public class DifficultyControler : MonoBehaviour
         switch (currentDifficulty)
         {
             case Difficulty.Easy:
-                zombieManager.MaxZombieCount = EasyZombieCount;
+                ChangeDifficulty(EasyZombieCount);
                 break;
             case Difficulty.Normal:
-                zombieManager.MaxZombieCount = NormalZombieCount;
+                ChangeDifficulty(NormalZombieCount);
                 break;
             case Difficulty.Hard:
-                zombieManager.MaxZombieCount = HardZombieCount;
+                ChangeDifficulty(HardZombieCount);
                 break;
             case Difficulty.Ultra:
-                zombieManager.MaxZombieCount = UltraZombieCount;
+                ChangeDifficulty(UltraZombieCount);
                 break;
             case Difficulty.Expert:
-                zombieManager.MaxZombieCount = expertZombieCount;
+                ChangeDifficulty(expertZombieCount);
                 break;
             case Difficulty.HyperMegaUltraDeluxeMaxExtremeEliteDifficult:
-                zombieManager.MaxZombieCount = HyperMegaUltraDeluxeMaxExtremeEliteDifficultZombieCount;
+                ChangeDifficulty(HyperMegaUltraDeluxeMaxExtremeEliteDifficultZombieCount);
                 break;
+        }
+    }
+
+    private void ChangeDifficulty(int zombieCount)
+    {
+        if(CurrentlyHoardEventActive)
+        {
+            return;
+        }
+
+        if (zombieManager != null)
+        {
+            zombieManager.MaxZombieCount = zombieCount;
         }
     }
 

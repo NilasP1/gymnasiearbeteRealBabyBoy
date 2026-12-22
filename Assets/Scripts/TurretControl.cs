@@ -11,6 +11,8 @@ public class TurretControl : MonoBehaviour
     public ScrapMetalManager ScrapMetalManager;
     public Camera MainCamera;
     public TextMeshProUGUI ScrapMetalForNextLevelText;
+    public AudioSource ShootingSound;
+    public AudioClip ShootingSoundClip;
 
     [Header("Settings")]
     public CurrentTurretLevel TurretLevel = CurrentTurretLevel.Normal;
@@ -92,6 +94,9 @@ public class TurretControl : MonoBehaviour
 
             // Camera Shake
             cameraShake.ShakeCamera();
+
+            // Play Shooting Sound
+            ShootingSound.PlayOneShot(ShootingSoundClip);
 
             currentTarget.GetComponent<walkerAI>().Death(currentTarget);
 

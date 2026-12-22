@@ -28,6 +28,8 @@ public class CarController : MonoBehaviour
     [SerializeField] private Transform _orbitPoint;
     [SerializeField] private Transform _orbitPivot;
     [SerializeField] private GameObject _PlayerFlashlight;
+    [SerializeField] private AudioSource _engineSound;
+    [SerializeField] private AudioClip _engineSoundClip;
 
     [Header("Camera Settings")]
     [SerializeField] private float _cameraTransitionSpeed = 5f;
@@ -36,6 +38,10 @@ public class CarController : MonoBehaviour
     [SerializeField] private float _maxCameraPitch = 25f;
     [SerializeField] private float _fovChangeIntensity = 1.5f;
     [SerializeField] private float _fovChangeSpeed = 5f;
+
+    [Header("Sound Settings")]
+    [SerializeField] private Vector2 _enginePitchRange = new Vector2(0.5f, 2f);
+    [SerializeField] private float _enginePitchLerpSpeed = 5f;
 
     [Header("Car Settings")]
     [SerializeField] private float _motorTorque = 2000f;
@@ -94,6 +100,7 @@ public class CarController : MonoBehaviour
         UpdateSpeed();
         HandleDriving();
         HandleSteering();
+        HandleEngineSound();
     }
 
     private void Update()
@@ -221,6 +228,10 @@ public class CarController : MonoBehaviour
         _rb.constraints = RigidbodyConstraints.None;
         _isInTransition = false;
         _input.enabled = true;
+
+        _engineSound.clip = _engineSoundClip;
+        _engineSound.loop = true;
+        _engineSound.Play();
     }
 
     public void ExitCar() => StartCoroutine(ExitCarRoutine());
@@ -246,6 +257,8 @@ public class CarController : MonoBehaviour
         _yaw = 0;
         _pitch = 0;
         _PlayerFlashlight.SetActive(true);
+
+        _engineSound.Stop();
     }
 
     private void ResetCameraParent()
@@ -283,6 +296,21 @@ public class CarController : MonoBehaviour
             _TextsForShowingStats[4].text = "Suspension: " + suspension.ToString("F2");
             _TextsForShowingStats[5].text = "Tire Grip: " + tiregrip.ToString("F2");
         }
+    }
+
+    private void HandleEngineSound()
+    {
+        float targetPitch = Mathf.Lerp(
+            _enginePitchRange.x,
+            _enginePitchRange.y,
+            _currentSpeedFactor
+        );
+
+        _engineSound.pitch = Mathf.Lerp(
+            _engineSound.pitch,
+            targetPitch,
+            _enginePitchLerpSpeed * Time.fixedDeltaTime
+        );
     }
 
     private WheelFrictionCurve SetTireGrip(WheelFrictionCurve frictionCurve, float tireGrip)
