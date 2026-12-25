@@ -90,7 +90,12 @@ public class CarController : MonoBehaviour
     {
         _input = GetComponent<PlayerInput>();
         _rb = GetComponent<Rigidbody>();
+
         _rb.constraints = RigidbodyConstraints.FreezeAll;
+
+        // Smooth visual movement between physics updates
+        _rb.interpolation = RigidbodyInterpolation.Interpolate;
+
         _input.enabled = false;
     }
 
